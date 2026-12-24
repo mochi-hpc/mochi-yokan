@@ -42,6 +42,7 @@ static void* test_context_setup(const MunitParameter params[], void* user_data)
     context->mid  = mid;
     context->addr = addr;
     context->backend_type = munit_parameters_get(params, "backend");
+    remove_backend_files(context->backend_type);
     return context;
 }
 
@@ -53,6 +54,7 @@ static void test_context_tear_down(void* fixture)
     // we are not checking the return value of the above function with
     // munit because we need margo_finalize to be called no matter what.
     margo_finalize(context->mid);
+    remove_backend_files(context->backend_type);
 }
 
 static MunitResult test_provider_config(const MunitParameter params[], void* data)

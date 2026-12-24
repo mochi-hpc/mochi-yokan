@@ -38,6 +38,8 @@ static void* test_context_setup(const MunitParameter params[], void* user_data)
     int               ret;
     const char*       backend = munit_parameters_get(params, "backend");
 
+    remove_backend_files(backend);
+
     // create margo instance
     mid = margo_init("ofi+tcp", MARGO_SERVER_MODE, 0, 0);
     munit_assert_not_null(mid);
@@ -120,6 +122,7 @@ static void test_context_tear_down(void* fixture)
     // we are not checking the return value of the above function with
     // munit because we need margo_finalize to be called no matter what.
     margo_finalize(context->mid);
+    remove_backend_files(context->backend);
 }
 
 static MunitResult test_migration(const MunitParameter params[], void* data)

@@ -46,6 +46,7 @@ static void* test_context_setup(const MunitParameter params[], void* user_data)
     // src provider with a database
     yk_provider_t src_provider;
     struct yk_provider_args args = YOKAN_PROVIDER_ARGS_INIT;
+    remove_backend_files(backend);
     auto src_config = make_provider_config(backend);
     yret = yk_provider_register(mid, 1, src_config.c_str(), &args, &src_provider);
     munit_assert_int(yret, ==, YOKAN_SUCCESS);
@@ -88,6 +89,7 @@ static void test_context_tear_down(void* fixture)
     margo_addr_free(context->mid, context->addr);
     yk_client_finalize(context->yokan_client);
     margo_finalize(context->mid);
+    remove_backend_files(context->backend);
 
     char rm_cmd[512];
     snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf %s %s",

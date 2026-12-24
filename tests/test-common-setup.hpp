@@ -63,6 +63,7 @@ static void* kv_test_common_context_setup(const MunitParameter params[], void* u
     const char* num_keyvals  = munit_parameters_get(params, "num-items");
     const char* backend_type = munit_parameters_get(params, "backend");
     const char* no_rdma      = munit_parameters_get(params, "no-rdma");
+    remove_backend_files(backend_type);
     auto provider_config     = make_provider_config(backend_type);
     if(min_key_size) g_min_key_size = std::atol(min_key_size);
     if(max_key_size) g_max_key_size = std::atol(max_key_size);
@@ -162,6 +163,7 @@ static void kv_test_common_context_tear_down(void* fixture)
     // we are not checking the return value of the above function with
     // munit because we need margo_finalize to be called no matter what.
     margo_finalize(context->mid);
+    remove_backend_files(context->backend.c_str());
 
     delete context;
 }

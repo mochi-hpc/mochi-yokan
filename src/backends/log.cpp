@@ -378,6 +378,15 @@ class LogDatabase : public DatabaseInterface {
             }
         }
 
+        void removeFiles() {
+            ScopedWriteLock lock{m_lock};
+            std::error_code ec;
+            auto prefix = m_path_prefix + "/" + m_name + ".";
+            fs::remove(prefix + "meta", ec);
+            for(uint64_t i = 0; i <= m_header->last_chunk_id; ++i)
+                fs::remove(prefix + std::to_string(i), ec);
+        }
+
         [[nodiscard]] Status erase(yk_id_t id) {
             if(id >= m_header->next_id)
                 return Status::InvalidID;
@@ -765,12 +774,13 @@ class LogDatabase : public DatabaseInterface {
     Status collDrop(int32_t mode, const char* name) override {
         (void)mode;
         ScopedWriteLock lock(m_lock);
-        if(!m_collections.count(name))
+        auto it = m_collections.find(name);
+        if(it == m_collections.end())
             return Status::NotFound;
-        m_collections.erase(name);
-        // Remove the directory of the collection
-        auto coll_path = m_path + "/" + name;
-        fs::remove_all(coll_path);
+        // Remove the files, otherwise the collection comes back when
+        // the database is reopened
+        it->second->removeFiles();
+        m_collections.erase(it);
         return Status::OK;
     }
 

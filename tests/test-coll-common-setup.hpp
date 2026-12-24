@@ -57,6 +57,7 @@ static void* doc_test_common_context_setup(const MunitParameter params[], void* 
     const char* max_val_size = munit_parameters_get(params, "max-val-size");
     const char* num_items  = munit_parameters_get(params, "num-items");
     const char* backend_type = munit_parameters_get(params, "backend");
+    remove_backend_files(backend_type);
     auto provider_config = make_provider_config(backend_type);
     const char* no_rdma = munit_parameters_get(params, "no-rdma");
     if(min_val_size) g_min_val_size = std::atol(min_val_size);
@@ -144,6 +145,7 @@ static void doc_test_common_context_tear_down(void* fixture)
     // we are not checking the return value of the above function with
     // munit because we need margo_finalize to be called no matter what.
     margo_finalize(context->mid);
+    remove_backend_files(context->backend.c_str());
 
     delete context;
 }
