@@ -51,7 +51,7 @@ spack:
     py-mochi-margo:
       require: "@0.6.0:"
     rocksdb:
-      require: "@:10.6.2"
+      require: [ "@:10.6.2", "target=haswell"]
   mirrors:
     mochi-buildcache:
       url: oci://ghcr.io/mochi-hpc/mochi-spack-buildcache
