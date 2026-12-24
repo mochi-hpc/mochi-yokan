@@ -25,6 +25,7 @@ jobs:
       uses: spack/setup-spack@v3
       with:
         spack_ref: develop
+        packages_ref: develop
 
     - name: Add mochi-spack-packages
       run: |
