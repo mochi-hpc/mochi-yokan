@@ -6,8 +6,9 @@
 namespace py = pybind11;
 using namespace pybind11::literals;
 
-// Static storage for the exception class (needed for exception translator)
-static py::object yokan_exception_class;
+// Exception class used by the exception translator. The reference is never
+// released: a static py::object would be destroyed at exit, without the GIL.
+static py::handle yokan_exception_class;
 
 PYBIND11_MODULE(pyyokan_common, m) {
     m.doc() = "Python binding for common stuff in the YOKAN library";
@@ -25,7 +26,7 @@ class Exception(RuntimeError):
 )", m.attr("__dict__"));
 
     // Store reference in static variable for the translator
-    yokan_exception_class = m.attr("Exception");
+    yokan_exception_class = py::object(m.attr("Exception")).release();
 
     // Register exception translator (lambda must not capture)
     py::register_exception_translator([](std::exception_ptr p) {
