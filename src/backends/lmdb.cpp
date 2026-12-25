@@ -109,7 +109,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
 
         ret = mdb_env_create(&env);
         if(ret != MDB_SUCCESS) return convertStatus(ret);
-        int flags = MDB_WRITEMAP;
+        int flags = 0;
         if(cfg["no_lock"].get<bool>()) flags |= MDB_NOLOCK;
         ret = mdb_env_open(env, path.c_str(), flags, 0644);
         if(ret != MDB_SUCCESS) {
@@ -165,7 +165,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
 
         ret = mdb_env_create(&env);
         if(ret != MDB_SUCCESS) return convertStatus(ret);
-        int flags = MDB_WRITEMAP;
+        int flags = 0;
         if(cfg["no_lock"].get<bool>()) flags |= MDB_NOLOCK;
         ret = mdb_env_open(env, path.c_str(), flags, 0644);
         if(ret != MDB_SUCCESS) {
