@@ -54,6 +54,18 @@ static MunitResult test_count(const MunitParameter params[], void* data)
     SKIP_IF_NOT_IMPLEMENTED(ret);
     munit_assert_long(count, ==, context->reference.size());
 
+    // counting must not get in the way of later operations
+    ret = yk_count(dbh, 0, &count);
+    munit_assert_int(ret, ==, YOKAN_SUCCESS);
+    munit_assert_long(count, ==, context->reference.size());
+
+    auto& p = *context->reference.begin();
+    size_t vsize = 0;
+    ret = yk_length(dbh, 0, p.first.data(), p.first.size(), &vsize);
+    SKIP_IF_NOT_IMPLEMENTED(ret);
+    munit_assert_int(ret, ==, YOKAN_SUCCESS);
+    munit_assert_long(vsize, ==, p.second.size());
+
     return MUNIT_OK;
 }
 

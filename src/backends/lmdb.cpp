@@ -255,6 +255,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         if(ret != MDB_SUCCESS) return convertStatus(ret);
         MDB_stat stats;
         ret = mdb_stat(txn, m_db, &stats);
+        mdb_txn_abort(txn);
         if(ret != MDB_SUCCESS) return convertStatus(ret);
         *c = stats.ms_entries;
         return Status::OK;
