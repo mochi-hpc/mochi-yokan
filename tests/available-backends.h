@@ -1,6 +1,7 @@
 #include "config.h"
 #include <string>
 #include <iostream>
+#include <filesystem>
 
 static const char* available_backends[] = {
     "array",
@@ -104,6 +105,13 @@ inline static std::string make_provider_config(const char* backend) {
     result += "}}";
     std::cerr << result << std::endl;
     return result;
+}
+
+// Persistent backends keep their files when a provider stops, so tests remove
+// them to start from an empty database. Matches the paths in backend_configs.
+inline static void remove_backend_files(const char* backend) {
+    std::filesystem::remove_all(std::string{"/tmp/"} + backend + "-test");
+    std::filesystem::remove_all(std::string{"/tmp/migrated-"} + backend);
 }
 
 #define SKIP_IF_NOT_IMPLEMENTED(__ret__) \

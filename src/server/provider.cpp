@@ -478,10 +478,9 @@ static void yk_finalize_provider(void* p)
         remi_provider_deregister_provider_migration_class(
             provider->remi.provider, "yokan", provider->provider_id);
 #endif
-    if(provider->db) {
-        provider->db->destroy();
-        delete provider->db;
-    }
+    // Only close the database: destroy() would erase the data of persistent
+    // backends, which must survive the provider being stopped.
+    delete provider->db;
     YOKAN_LOG_TRACE(mid, "Finalizing YOKAN provider");
     margo_provider_deregister_identity(provider->mid, provider->provider_id);
     margo_deregister(mid, provider->count_id);

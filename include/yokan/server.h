@@ -57,6 +57,8 @@ yk_return_t yk_provider_register(
 
 /**
  * @brief Destroys the YOKAN provider and deregisters its RPC.
+ * The database is closed; the files of persistent backends are kept, so
+ * that a provider registered later with the same configuration finds them.
  *
  * @param[in] provider YOKAN provider
  *
