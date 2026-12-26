@@ -592,10 +592,13 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
 
         auto max = keySizes.size;
 
+        bool no_more = false;
+
         if(fromKey.size == 0) {
             MDB_val k, v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_FIRST);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -612,6 +615,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             MDB_val v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_SET_RANGE);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -627,7 +631,10 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
                 if(k.mv_size == fromKey.size
                 && std::memcmp(k.mv_data, fromKey.data, fromKey.size) == 0) {
                     ret = mdb_cursor_get(cursor, &k, &v, MDB_NEXT);
-                    if(ret != MDB_SUCCESS) {
+                    if(ret == MDB_NOTFOUND) {
+                        no_more = true; // fromKey was the last key
+                    } else if(ret != MDB_SUCCESS) {
+                        mdb_cursor_close(cursor);
                         mdb_txn_abort(txn);
                         return convertStatus(ret);
                     }
@@ -638,7 +645,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         size_t i = 0;
         size_t key_offset = 0;
 
-        while(i < max) {
+        while(!no_more && i < max) {
             MDB_val key, val;
             ret = mdb_cursor_get(cursor, &key, &val, MDB_GET_CURRENT);
             if(ret == MDB_NOTFOUND) {
@@ -729,10 +736,13 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         }
         auto max = keySizes.size;
 
+        bool no_more = false;
+
         if(fromKey.size == 0) {
             MDB_val k, v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_FIRST);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -751,6 +761,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             MDB_val v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_SET_RANGE);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -768,7 +779,10 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
                 if(k.mv_size == fromKey.size
                 && std::memcmp(k.mv_data, fromKey.data, fromKey.size) == 0) {
                     ret = mdb_cursor_get(cursor, &k, &v, MDB_NEXT);
-                    if(ret != MDB_SUCCESS) {
+                    if(ret == MDB_NOTFOUND) {
+                        no_more = true; // fromKey was the last key
+                    } else if(ret != MDB_SUCCESS) {
+                        mdb_cursor_close(cursor);
                         mdb_txn_abort(txn);
                         return convertStatus(ret);
                     }
@@ -782,7 +796,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         bool key_buf_too_small = false;
         bool val_buf_too_small = false;
 
-        while(i < max) {
+        while(!no_more && i < max) {
             MDB_val key, val;
             ret = mdb_cursor_get(cursor, &key, &val, MDB_GET_CURRENT);
             if(ret == MDB_NOTFOUND)
@@ -895,6 +909,8 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             return convertStatus(ret);
         }
 
+        bool no_more = false;
+
         if(fromKey.size == 0) {
             MDB_val k, v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_FIRST);
@@ -924,7 +940,9 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
                 if(k.mv_size == fromKey.size
                 && std::memcmp(k.mv_data, fromKey.data, fromKey.size) == 0) {
                     ret = mdb_cursor_get(cursor, &k, &v, MDB_NEXT);
-                    if(ret != MDB_SUCCESS) {
+                    if(ret == MDB_NOTFOUND) {
+                        no_more = true; // fromKey was the last key
+                    } else if(ret != MDB_SUCCESS) {
                         mdb_cursor_close(cursor);
                         mdb_txn_abort(txn);
                         return convertStatus(ret);
@@ -935,7 +953,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
 
         size_t i = 0;
 
-        while(max == 0 || i < max) {
+        while(!no_more && (max == 0 || i < max)) {
             MDB_val key, val;
             ret = mdb_cursor_get(cursor, &key, &val, MDB_GET_CURRENT);
             if(ret == MDB_NOTFOUND)
