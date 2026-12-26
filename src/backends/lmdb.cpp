@@ -899,6 +899,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             MDB_val k, v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_FIRST);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -911,6 +912,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             MDB_val v;
             ret = mdb_cursor_get(cursor, &k, &v, MDB_SET_RANGE);
             if(ret != MDB_SUCCESS) {
+                mdb_cursor_close(cursor);
                 mdb_txn_abort(txn);
                 auto status = convertStatus(ret);
                 if(status == Status::NotFound) {
@@ -923,6 +925,7 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
                 && std::memcmp(k.mv_data, fromKey.data, fromKey.size) == 0) {
                     ret = mdb_cursor_get(cursor, &k, &v, MDB_NEXT);
                     if(ret != MDB_SUCCESS) {
+                        mdb_cursor_close(cursor);
                         mdb_txn_abort(txn);
                         return convertStatus(ret);
                     }
@@ -961,8 +964,11 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
             auto val_umem = ignore_values ? UserMem{nullptr, 0} : UserMem{(char*)val.mv_data, val.mv_size};
 
             auto status = func(key_umem, val_umem);
-            if(status != Status::OK)
+            if(status != Status::OK) {
+                mdb_cursor_close(cursor);
+                mdb_txn_abort(txn);
                 return status;
+            }
 
             i += 1;
 
