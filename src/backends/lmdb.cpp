@@ -274,7 +274,10 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         int ret = mdb_txn_begin(m_env, nullptr, MDB_RDONLY, &txn);
         if(ret != MDB_SUCCESS) return convertStatus(ret);
         for(size_t i = 0; i < count; i++) {
-            if(offset + ksizes[i] > keys.size) return Status::InvalidArg;
+            if(offset + ksizes[i] > keys.size) {
+                mdb_txn_abort(txn);
+                return Status::InvalidArg;
+            }
             MDB_val key{ ksizes[i], keys.data + offset };
             MDB_val val { 0, nullptr };
             ret = mdb_get(txn, m_db, &key, &val);
@@ -303,7 +306,10 @@ class LMDBDatabase : public DocumentStoreMixin<DatabaseInterface> {
         int ret = mdb_txn_begin(m_env, nullptr, MDB_RDONLY, &txn);
         if(ret != MDB_SUCCESS) return convertStatus(ret);
         for(size_t i = 0; i < count; i++) {
-            if(offset + ksizes[i] > keys.size) return Status::InvalidArg;
+            if(offset + ksizes[i] > keys.size) {
+                mdb_txn_abort(txn);
+                return Status::InvalidArg;
+            }
             MDB_val key{ ksizes[i], keys.data + offset };
             MDB_val val { 0, nullptr };
             ret = mdb_get(txn, m_db, &key, &val);
