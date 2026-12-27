@@ -347,9 +347,9 @@ class SetDatabase : public DatabaseInterface {
         for(size_t i = 0; i < ksizes.size; i++) {
             m_db->emplace(keys.data + key_offset,
                           ksizes[i], m_key_allocator);
-            key_offset += ksizes[i];
             if(mode_notify)
                 m_watcher.notifyKey({ keys.data + key_offset, ksizes[i] });
+            key_offset += ksizes[i];
         }
         return Status::OK;
     }

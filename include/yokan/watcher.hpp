@@ -107,11 +107,13 @@ class KeyWatcher {
         ABT_mutex_lock(m_mutex);
         auto range = m_expected_keys.equal_range(string_view{key.data, key.size});
         auto& it = range.first;
+        /* other waiters may have added the same key, find our own entry */
         while(it != range.second) {
             if(it->first.data() == key.data)
                 break;
+            ++it;
         }
-        if(it == m_expected_keys.end()) {
+        if(it == range.second) {
             ABT_mutex_unlock(m_mutex);
             return Status::LogicError;
         }
